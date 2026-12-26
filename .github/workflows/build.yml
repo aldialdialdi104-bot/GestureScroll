@@ -1,0 +1,24 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o GestureScroll.zip -d project
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Unduh model tangan
+        run: |
+          mkdir -p project/app/src/main/assets
+          curl -fL -o project/app/src/main/assets/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+      - run: gradle -p project assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GestureScroll-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
